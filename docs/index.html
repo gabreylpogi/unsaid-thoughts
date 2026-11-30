@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsaid Thoughts</title>
+<meta name="description" content="Leave an anonymous note for someone with a song attached.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and tender
+   IDEA a wall of folded notes left on a corkboard, each with a song tucked in
+   PICTURE the wall of note cards itself, each with a small spinning record
+   COLOUR blush ground, near-black ink, deep red accent, white notes; night is wine-black
+   TYPE Fraunces display + Karla text, Caveat for the handwritten message
+   LAYOUT laptop: title left, search right, wall below; phone: title, search, wall */
+:root{color-scheme:light dark;--bg:light-dark(#f4d6d9,#1d0d12);--ink:light-dark(#1f1416,#f6e6e8);--soft:light-dark(#6d5257,#c7a9ae);--note:light-dark(#fffdfb,#2c161c);--line:light-dark(#e3bfc3,#4a2730);--red:light-dark(#b3122e,#ff6b84);--onred:light-dark(#fff,#1d0d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 22px/1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:8px}
+button,.btn{font:600 15px Karla,sans-serif;border-radius:999px;padding:11px 20px;min-height:44px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{background:var(--note)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:var(--onred)}
+.primary:hover{background:var(--red);filter:brightness(1.1)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-bottom:8px}
+h1{font:700 clamp(34px,5vw,52px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.lede{color:var(--soft);margin:10px 0 0;max-width:46ch}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input,textarea{width:100%;font:16px Karla,sans-serif;color:var(--ink);background:var(--note);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{border-color:var(--red);outline:none}
+textarea{min-height:120px;resize:vertical;font:22px/1.3 Caveat,cursive}
+.count{font-size:13px;color:var(--soft);margin-top:4px}
+.wall{columns:4 250px;column-gap:18px}
+.card{break-inside:avoid;margin:0 0 18px;background:var(--note);border-radius:4px 4px 16px 4px;padding:18px 18px 14px;box-shadow:0 1px 0 var(--line),0 6px 14px -10px rgba(60,0,10,.35);cursor:pointer;display:block;width:100%;text-align:left;color:var(--ink);border:0;font:inherit;transition:transform .2s}
+.card:nth-child(3n+1){transform:rotate(-.6deg)}.card:nth-child(3n+2){transform:rotate(.5deg)}
+.card:hover{transform:rotate(0) translateY(-3px)}
+.to{font-size:14px;color:var(--soft)}.to b{font:700 20px Fraunces,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
+.msg{font:24px/1.2 Caveat,cursive;margin:8px 0 14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.song{display:flex;gap:12px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.disc{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,var(--note) 0 3px,var(--c) 4px 11px,#120a0c 12px 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.card:hover .disc,.open .disc{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st{font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{font-size:13px;color:var(--soft);margin-top:10px}
+.state{text-align:center;padding:56px 16px;max-width:520px;margin:0 auto}
+.state h2{font:700 28px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
+.state p{color:var(--soft);margin:0 0 18px}
+.sheet{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px;z-index:9;overflow-y:auto}
+.panel{background:var(--note);border-radius:18px;padding:clamp(20px,4vw,32px);width:min(560px,100%);box-shadow:0 30px 60px -30px rgba(60,0,10,.5)}
+.panel h2{font:700 30px/1.1 Fraunces,Georgia,serif;margin:0 0 18px;letter-spacing:-.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
+.open .msg{-webkit-line-clamp:unset;font-size:30px}
+.open .to b{font-size:28px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none!important}.card{transition:none}}
+[hidden]{display:none!important}
+.player{width:100%;border:0;border-radius:12px;margin-top:4px}
+</style>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <a class="logo" href="#">Unsaid Thoughts</a>
+  <nav><button id="writeBtn" class="primary" type="button">Write a note</button></nav>
+</div></header>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>The words you never said, sent through a song.</h1>
+    <p class="lede">Choose a song and leave a note for someone, without signing it. If you think someone left one for you, search for your name.</p>
+  </div>
+  <div>
+    <label for="q">Look for your name</label>
+    <input id="q" type="search" placeholder="e.g. maya" autocomplete="off">
+  </div>
+</div></section>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <div id="status" class="state"><h2>Opening the wall…</h2><p>Loading the notes.</p></div>
+  <div id="wall" class="wall" hidden></div>
+</div></main>
+
+<footer class="band"><div class="wrap">Notes are anonymous. Everyone who can open this page can read them.</div></footer>
+
+<div id="writeSheet" class="sheet" hidden>
+  <form id="form" class="panel" novalidate>
+    <h2>Write a note</h2>
+    <div class="field"><label for="fTo">To</label><input id="fTo" maxlength="40" placeholder="Their first name" required></div>
+    <div class="field"><label for="fMsg">What you never said</label><textarea id="fMsg" maxlength="500" required placeholder="I still think about…"></textarea><div class="count" id="cnt">0 / 500</div></div>
+    <div class="grid2">
+      <div class="field"><label for="fTitle">Song title</label><input id="fTitle" maxlength="100" required placeholder="Space Song"></div>
+      <div class="field"><label for="fArtist">Artist</label><input id="fArtist" maxlength="100" required placeholder="Beach House"></div>
+    </div>
+    <div class="field"><label for="fLink">Spotify track link (optional)</label><input id="fLink" type="url" placeholder="https://open.spotify.com/track/…"></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit" id="send">Leave this note</button></div>
+  </form>
+</div>
+
+<div id="viewSheet" class="sheet" hidden><div class="panel open" id="viewPanel"></div></div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /messages/{id} {
+      allow read: if true;
+      // Anyone may add a note; nobody may edit or delete one from the site.
+      allow create: if isValidNote(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+
+  function isValidNote(d) {
+    return d.keys().hasOnly(['to', 'toKey', 'msg', 'title', 'artist', 'link', 'at'])
+      && d.keys().hasAll(['to', 'toKey', 'msg', 'title', 'artist', 'link', 'at'])
+      && d.to is string && d.to.size() >= 1 && d.to.size() <= 40
+      && d.toKey is string && d.toKey.size() <= 40
+      && d.msg is string && d.msg.size() >= 1 && d.msg.size() <= 500
+      && d.title is string && d.title.size() >= 1 && d.title.size() <= 100
+      && d.artist is string && d.artist.size() >= 1 && d.artist.size() <= 100
+      && d.link is string
+      && (d.link == '' || d.link.matches('https://open[.]spotify[.]com/(intl-[a-z-]+/)?track/[A-Za-z0-9]{10,30}([?][^ ]*)?'))
+      && d.at == request.time;
+  }
+}
