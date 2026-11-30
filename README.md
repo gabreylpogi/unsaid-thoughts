@@ -1,6 +1,6 @@
 # Unsaid Thoughts
 
-People leave anonymous notes for someone, each with a song attached. Anyone can browse the notes or search for their own name. Notes with a Spotify link play in an embedded Spotify player.
+People leave anonymous notes for someone, each with a song attached. Anyone can browse the notes or search for their own name.
 
 The site is plain HTML and JavaScript with no build step. Notes are stored in Firebase Firestore, and the site is served by Firebase Hosting.
 
@@ -49,10 +49,9 @@ This uses your real Firestore database. Open http://localhost:5000.
 
 ## Rules
 
-`firestore.rules` lets anyone read notes and add a note, but the site can't edit or delete them. Each note is checked for field sizes, an `open.spotify.com/track/` link (or no link), and the server's timestamp. To remove a note, delete it in **Firestore Database** in the console.
+`firestore.rules` lets anyone read notes and add a note, but the site can't edit or delete them. Each note is checked for field sizes, an empty `link` field (left over from an earlier Spotify version), and the server's timestamp. To remove a note, delete it in **Firestore Database** in the console.
 
 ## Known limits
 
 - Anyone can post without signing in, so spam is possible. If it becomes a problem, turn on **App Check** in the Firebase console.
 - Search runs in the browser over the newest 300 notes. See the `shortcut:` comment in `app.js`.
-- The Spotify link check appears in both `app.js` and `firestore.rules`. If you change one, change the other to match.

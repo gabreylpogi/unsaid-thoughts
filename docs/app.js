@@ -4,9 +4,6 @@ import { firebaseConfig } from './firebase-config.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Keep in sync with the link check in firestore.rules.
-const SPOTIFY = /^https:\/\/open\.spotify\.com\/(intl-[a-z-]+\/)?track\/([A-Za-z0-9]{10,30})(\?\S*)?$/;
-console.assert(SPOTIFY.test('https://open.spotify.com/track/2LMkwUfqC6S6s6qDVlEuzV?si=x') && !SPOTIFY.test('javascript:alert(1)') && !SPOTIFY.test('https://evil.com/track/abc'), 'spotify link check');
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 60% 55%)`; };
 const ago = t => { const d = (Date.now() - t) / 864e5; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 30 ? Math.floor(d) + ' days ago' : new Date(t).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}); };
 
@@ -34,9 +31,7 @@ function render() {
 function openNote(id) {
   const m = all.find(x => x.id === id);
   if (!m) return;
-  const track = (m.link || '').match(SPOTIFY)?.[2];
-  $('viewPanel').innerHTML = `<div class="to">To: <b>${esc(m.to)}</b></div><p class="msg">${esc(m.msg)}</p>`
-    + (track ? `<iframe class="player" title="Spotify player" src="https://open.spotify.com/embed/track/${track}" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : songHtml(m))
+  $('viewPanel').innerHTML = `<div class="to">To: <b>${esc(m.to)}</b></div><p class="msg">${esc(m.msg)}</p>${songHtml(m)}`
     + `<div class="when">Left ${esc(ago(m.at))}</div><div class="row"><button type="button" data-close>Close</button></div>`;
   $('viewSheet').hidden = false;
 }
@@ -62,12 +57,12 @@ $('fMsg').oninput = () => { $('cnt').textContent = $('fMsg').value.length + ' / 
 
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
-  const to = $('fTo').value.trim().slice(0, 40), msg = $('fMsg').value.trim().slice(0, 500), title = $('fTitle').value.trim().slice(0, 100), artist = $('fArtist').value.trim().slice(0, 100), link = $('fLink').value.trim();
+  const to = $('fTo').value.trim().slice(0, 40), msg = $('fMsg').value.trim().slice(0, 500), title = $('fTitle').value.trim().slice(0, 100), artist = $('fArtist').value.trim().slice(0, 100);
   if (!to || !msg || !title || !artist) return $('fErr').textContent = 'Please fill in who it’s for, your note, and the song.';
-  if (link && !SPOTIFY.test(link)) return $('fErr').textContent = 'That doesn’t look like a Spotify track link (open.spotify.com/track/…).';
   const btn = $('send'); btn.disabled = true; btn.textContent = 'Leaving it…';
   try {
-    await addDoc(notes, {to, toKey: to.toLowerCase(), msg, title, artist, link, at: serverTimestamp()});
+    // link stays empty: the deployed firestore.rules still require the field
+    await addDoc(notes, {to, toKey: to.toLowerCase(), msg, title, artist, link: '', at: serverTimestamp()});
     $('form').reset(); $('cnt').textContent = '0 / 500'; closeAll();
   } catch {
     $('fErr').textContent = 'That note didn’t send. Try again in a moment.';

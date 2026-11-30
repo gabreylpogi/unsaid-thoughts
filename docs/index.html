@@ -65,7 +65,6 @@ footer{color:var(--soft);font-size:14px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.disc{animation:none!important}.card{transition:none}}
 [hidden]{display:none!important}
-.player{width:100%;border:0;border-radius:12px;margin-top:4px}
 </style>
 <script type="module" src="app.js"></script>
 </head>
@@ -102,7 +101,6 @@ footer{color:var(--soft);font-size:14px}
       <div class="field"><label for="fTitle">Song title</label><input id="fTitle" maxlength="100" required placeholder="Space Song"></div>
       <div class="field"><label for="fArtist">Artist</label><input id="fArtist" maxlength="100" required placeholder="Beach House"></div>
     </div>
-    <div class="field"><label for="fLink">Spotify track link (optional)</label><input id="fLink" type="url" placeholder="https://open.spotify.com/track/…"></div>
     <p class="err" id="fErr" role="alert"></p>
     <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit" id="send">Leave this note</button></div>
   </form>
